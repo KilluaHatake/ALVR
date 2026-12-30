@@ -150,6 +150,31 @@ VKAPI_ATTR VkResult wsi_layer_vkQueuePresentKHR(VkQueue queue,
     return ret;
 }
 
+VKAPI_ATTR VkResult wsi_layer_vkWaitForPresentKHR(VkDevice device, VkSwapchainKHR swapchain,
+                                                  uint64_t presentId, uint64_t timeout) {
+    layer::device_private_data &device_data = layer::device_private_data::get(device);
+    if (!device_data.layer_owns_swapchain(swapchain)) {
+        if (device_data.disp.WaitForPresentKHR) {
+            return device_data.disp.WaitForPresentKHR(device, swapchain, presentId, timeout);
+        }
+        return VK_ERROR_FEATURE_NOT_PRESENT;
+    }
+    return VK_ERROR_FEATURE_NOT_PRESENT;
+}
+
+VKAPI_ATTR VkResult wsi_layer_vkWaitForPresent2KHR(
+    VkDevice device, VkSwapchainKHR swapchain,
+    const VkPresentWait2InfoKHR *pPresentWait2Info) {
+    layer::device_private_data &device_data = layer::device_private_data::get(device);
+    if (!device_data.layer_owns_swapchain(swapchain)) {
+        if (device_data.disp.WaitForPresent2KHR) {
+            return device_data.disp.WaitForPresent2KHR(device, swapchain, pPresentWait2Info);
+        }
+        return VK_ERROR_FEATURE_NOT_PRESENT;
+    }
+    return VK_ERROR_FEATURE_NOT_PRESENT;
+}
+
 VKAPI_ATTR VkResult wsi_layer_vkGetSwapchainCounterEXT(VkDevice device, VkSwapchainKHR swapchain,
                                                        VkSurfaceCounterFlagBitsEXT counter,
                                                        uint64_t *pCounterValue) {

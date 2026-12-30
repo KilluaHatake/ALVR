@@ -52,6 +52,13 @@ VKAPI_ATTR VkResult wsi_layer_vkAcquireNextImageKHR(VkDevice device, VkSwapchain
 VKAPI_ATTR VkResult wsi_layer_vkQueuePresentKHR(VkQueue queue,
                                                 const VkPresentInfoKHR *pPresentInfo);
 
+VKAPI_ATTR VkResult wsi_layer_vkWaitForPresentKHR(VkDevice device, VkSwapchainKHR swapchain,
+                                                  uint64_t presentId, uint64_t timeout);
+
+VKAPI_ATTR VkResult wsi_layer_vkWaitForPresent2KHR(
+    VkDevice device, VkSwapchainKHR swapchain,
+    const VkPresentWait2InfoKHR *pPresentWait2Info);
+
 VKAPI_ATTR VkResult wsi_layer_vkGetSwapchainCounterEXT(VkDevice device, VkSwapchainKHR swapchain,
                                                        VkSurfaceCounterFlagBitsEXT counter,
                                                        uint64_t *pCounterValue);

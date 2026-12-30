@@ -115,6 +115,8 @@ struct instance_dispatch_table {
     OPTIONAL(GetSwapchainImagesKHR)                                                                \
     OPTIONAL(AcquireNextImageKHR)                                                                  \
     OPTIONAL(QueuePresentKHR)                                                                      \
+    OPTIONAL(WaitForPresentKHR)                                                                    \
+    OPTIONAL(WaitForPresent2KHR)                                                                   \
     OPTIONAL(GetSwapchainCounterEXT)                                                               \
     OPTIONAL(RegisterDisplayEventEXT)                                                              \
     OPTIONAL(GetFenceStatus)                                                                       \

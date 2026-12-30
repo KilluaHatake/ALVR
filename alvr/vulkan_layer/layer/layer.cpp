@@ -269,14 +269,18 @@ VKAPI_ATTR VkResult create_device(VkPhysicalDevice physicalDevice,
     VkPhysicalDeviceVulkan12Features *features12_ptr = nullptr;
 
     VkDeviceCreateInfo *next = &modified_info;
-    while (next->pNext) {
+    while (true) {
         if (next->sType == VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2) {
             features_ptr = (VkPhysicalDeviceFeatures2*)next;
         } else if (next->sType == VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES) {
             features12_ptr = (VkPhysicalDeviceVulkan12Features*)next;
         }
+        if (!next->pNext) {
+            break;
+        }
         next = (VkDeviceCreateInfo*)next->pNext;
     }
+    VkDeviceCreateInfo *orig_tail = next;
     if (!features_ptr) {
         features_ptr = &features;
         next->pNext = features_ptr;
@@ -295,6 +299,7 @@ VKAPI_ATTR VkResult create_device(VkPhysicalDevice physicalDevice,
     }
 
     result = fpCreateDevice(physicalDevice, &modified_info, pAllocator, pDevice);
+    orig_tail->pNext = nullptr;
     if (result != VK_SUCCESS) {
         return result;
     }
@@ -373,6 +378,8 @@ PFN_vkVoidFunction VKAPI_CALL wsi_layer_vkGetDeviceProcAddr(VkDevice device,
     GET_PROC_ADDR(vkGetSwapchainImagesKHR);
     GET_PROC_ADDR(vkAcquireNextImageKHR);
     GET_PROC_ADDR(vkQueuePresentKHR);
+    GET_PROC_ADDR(vkWaitForPresentKHR);
+    GET_PROC_ADDR(vkWaitForPresent2KHR);
     GET_PROC_ADDR(vkGetSwapchainCounterEXT);
     GET_PROC_ADDR(vkRegisterDisplayEventEXT);
     GET_PROC_ADDR(vkDestroyFence);

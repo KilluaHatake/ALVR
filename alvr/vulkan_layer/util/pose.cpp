@@ -72,6 +72,14 @@ const TrackedDevicePose_t & find_pose_in_call_stack()
   if (res != nullptr)
     return *res;
   static TrackedDevicePose_t notfound;
+  constexpr unsigned failure_threshold = 30;
+  constexpr unsigned retry_interval = 1000;
+  static unsigned failures;
+  if (failures >= failure_threshold && failures % retry_interval != 0)
+  {
+    ++failures;
+    return notfound;
+  }
   unw_context_t ctx;
   unw_getcontext(&ctx);
   unw_cursor_t cursor;
@@ -96,8 +104,10 @@ const TrackedDevicePose_t & find_pose_in_call_stack()
           return *p;
         }
       }
+      ++failures;
       return notfound;
     }
   }
+  ++failures;
   return notfound;
 }
