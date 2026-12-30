@@ -39,7 +39,7 @@ pub fn maybe_unwrap_vrcompositor_launcher() -> Result<()> {
     // Newer builds move the real binary into an alvr subdirectory, older ones
     // rename it in place. Handle both so any install can be recovered.
     let candidates = [
-        alvr_filesystem::original_vrcompositor_path(&steamvr_bin_dir),
+        steamvr_bin_dir.join("alvr").join("vrcompositor"),
         steamvr_bin_dir.join("vrcompositor.real"),
     ];
     let Some(real_path) = candidates.into_iter().find(|path| path.is_file()) else {
@@ -69,11 +69,16 @@ enum DeviceInfo {
 }
 
 pub fn linux_hardware_checks() {
-    let wgpu_adapters = wgpu::Instance::new(&wgpu::InstanceDescriptor {
-        backends: wgpu::Backends::VULKAN,
-        ..Default::default()
-    })
-    .enumerate_adapters(wgpu::Backends::VULKAN);
+    let wgpu_adapters = pollster::block_on(
+        wgpu::Instance::new(wgpu::InstanceDescriptor {
+            backends: wgpu::Backends::VULKAN,
+            flags: Default::default(),
+            memory_budget_thresholds: Default::default(),
+            backend_options: Default::default(),
+            display: Default::default(),
+        })
+        .enumerate_adapters(wgpu::Backends::VULKAN),
+    );
     let device_infos = wgpu_adapters
         .iter()
         .filter(|adapter| {
