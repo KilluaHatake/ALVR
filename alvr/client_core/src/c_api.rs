@@ -738,7 +738,8 @@ pub extern "C" fn alvr_start_stream_opengl(config: AlvrStreamConfig) {
         swapchain_textures,
         SDR_FORMAT_GL,
         foveated_encoding,
-        true,
+        // SDR_FORMAT_GL is GL_RGBA8 (non-sRGB); linearizing sRGB input crushes darks and causes banding.
+        false,
         false, // TODO: limited range fix config
         1.0,   // TODO: encoding gamma config
         upscaling,
